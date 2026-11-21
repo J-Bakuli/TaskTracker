@@ -8,6 +8,7 @@ import com.task_tracker.backend.model.UserEntity;
 import com.task_tracker.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.common.KafkaException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationServiceException;
@@ -24,6 +25,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+    private final WelcomeMsgService welcomeMsgService;
 
     @Transactional
     public UserEntity register(SignUpRequest signUpRequest) {
@@ -34,6 +36,12 @@ public class AuthService {
             userRepository.save(newUserEntity);
         } catch (DataIntegrityViolationException e) {
             throw new EmailAlreadyExistsException("This email is already taken", e);
+        }
+
+        try {
+            welcomeMsgService.sendWelcome(email);
+        } catch (KafkaException e) { //заменить на другое исключение - доработать - поменять локацию
+            log.error("Failed to publish welcome email: {}", e.getMessage());
         }
 
         log.info("Successful sign-up with email={}", newUserEntity.getEmail());
