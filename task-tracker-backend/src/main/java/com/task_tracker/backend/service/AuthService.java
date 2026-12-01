@@ -8,7 +8,6 @@ import com.task_tracker.backend.model.UserEntity;
 import com.task_tracker.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.common.KafkaException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationServiceException;
@@ -38,11 +37,7 @@ public class AuthService {
             throw new EmailAlreadyExistsException("This email is already taken", e);
         }
 
-        try {
-            welcomeMsgService.sendWelcome(email);
-        } catch (KafkaException e) { //заменить на другое исключение - доработать - поменять локацию
-            log.error("Failed to publish welcome email: {}", e.getMessage());
-        }
+        welcomeMsgService.sendWelcome(email);
 
         log.info("Successful sign-up with email={}", newUserEntity.getEmail());
         return new UserEntity(newUserEntity.getId(), newUserEntity.getEmail());
